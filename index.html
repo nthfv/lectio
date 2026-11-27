@@ -96,6 +96,7 @@ main{min-height:60vh}
 .sugg small{color:var(--muted)}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:14px 16px;border-radius:14px;background:var(--panel);text-decoration:none}
 .resume b{font:500 19px var(--serif)}
+.resume>svg{flex:none;width:22px;height:22px;color:var(--muted)}
 /* table des livres */
 .testament{margin:42px 0 0}
 .testament>h2{font:500 30px/1.1 var(--serif);margin:0 0 4px}
@@ -410,6 +411,35 @@ header.top{transition:top .25s ease}
 .psel{font:500 14.5px var(--sans);min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);max-width:100%}
 .pfoot{margin-top:28px;font-size:13px;color:var(--muted)}
 @media(max-width:600px){.fsctl input{width:120px}}
+/* catéchuménat */
+.ktintro{font-size:16px;line-height:1.6}
+.ph+.ktintro{margin-top:16px}
+#ktcard .resume{margin-top:18px}
+.ktintro p{margin:0 0 10px}
+.ktnote{font-size:13.5px;color:var(--muted);line-height:1.5}
+.kth2{font:500 26px/1.2 var(--serif);margin:38px 0 4px}
+.ktl{position:relative;margin:16px 0 0;padding-left:26px}
+.ktl::before{content:"";position:absolute;left:7px;top:22px;bottom:22px;width:2px;background:var(--rule)}
+.kts{position:relative;border-bottom:1px solid var(--rule)}
+.kts::before{content:"";position:absolute;left:-25px;top:19px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--c);z-index:1}
+.kts.now::before,.kts.past::before{background:var(--c)}
+.kts summary{display:flex;flex-direction:column;gap:2px;padding:13px 0;cursor:pointer;list-style:none}
+.kts summary::-webkit-details-marker{display:none}
+.kts.past .ct{color:var(--muted)}
+.kts .cdesc{padding:0 0 16px}
+.ktbar{height:6px;border-radius:99px;background:var(--panel);overflow:hidden;margin:10px 0 4px}
+.ktbar i{display:block;height:100%;background:var(--redbtn);border-radius:99px;transition:width .3s}
+.ktch{margin:22px 0 0}
+.ktch h3{font:600 12px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:0 0 4px}
+.ktm{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border-bottom:1px solid var(--rule);text-align:left;font-size:15.5px;line-height:1.35}
+.ktm .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid color-mix(in srgb,var(--ink) 30%,var(--bg));display:grid;place-items:center;color:#fff}
+.ktm .box svg{width:15px;height:15px;opacity:0}
+.ktm[aria-pressed=true] .box{background:var(--redbtn);border-color:var(--redbtn)}
+.ktm[aria-pressed=true] .box svg{opacity:1}
+.ktm[aria-pressed=true] .mt{color:var(--muted)}
+.ktm .mn{flex:none;min-width:1.9em;font:500 13px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.ktlinks{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 0}
+.ktlinks a{color:var(--red);font-weight:500;font-size:14.5px}
 </style>
 <script>/* thème choisi dans Paramètres, appliqué avant l’affichage */try{var s=JSON.parse(localStorage.getItem('lectio.state')||'null'),p=s&&s.prefs,c=p&&{clair:'#ffffff',sepia:'#f5eddc',sombre:'#121110',nuit:'#000000'}[p.theme];if(c){document.documentElement.setAttribute('data-theme',p.theme);document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute('content',c)})}}catch(e){}</script>
 </head>
@@ -442,6 +472,7 @@ header.top{transition:top .25s ease}
     <div class="btnrow"><a class="btn red" href="#messe">Lectures de la messe</a><a class="btn" href="#fil">Ouvrir le fil de versets</a></div>
    </div>
    <div id="install"></div>
+   <div id="ktcard"></div>
    <div class="vday" id="vday"></div>
    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" type="search" autocomplete="off" placeholder="Un livre, une référence (Jn 3,16) ou un mot…" aria-label="Rechercher dans la Bible">
@@ -460,6 +491,7 @@ header.top{transition:top .25s ease}
  <section class="view" id="v-messe"><div class="wrap"><div class="col" id="messe"></div></div></section>
  <section class="view" id="v-calendrier"><div class="wrap"><div class="col" id="cal"></div></div></section>
  <section class="view" id="v-parametres"><div class="wrap"><div class="col prefs" id="parametres"></div></div></section>
+ <section class="view" id="v-catechumenat"><div class="wrap"><div class="col" id="kt"></div></div></section>
  <section class="view" id="v-fil"><div id="fil"><div class="prog" id="prog"></div><div class="feed" id="feed" tabindex="0" aria-label="Fil de versets, faites défiler"></div></div></section>
  <section class="view" id="v-favoris"><div class="wrap"><div class="col">
   <div class="ph"><h1>Mes versets</h1><p id="favcount">Les versets que vous avez aimés, dans le fil ou pendant la lecture.</p></div>
@@ -498,6 +530,8 @@ header.top{transition:top .25s ease}
   <p>Le nom du jour, les fêtes et les mémoires des saints viennent du calendrier de l’AELF pour la France. Au-delà des dates qu’il couvre, le temps liturgique, l’année (A, B ou C), la semaine du psautier et les principales fêtes sont calculés selon le calendrier romain général et les usages de France (Épiphanie et Saint-Sacrement le dimanche, Ascension le jeudi).</p>
   <h2>Paramètres</h2>
   <p>La page Paramètres (roue dentée, en haut) règle l’affichage : thème (automatique, clair, sépia, sombre ou nuit), taille, police et interligne du texte, numéros des versets, intertitres et notes, un verset par ligne, lecture plein écran, écran allumé pendant la lecture, page d’ouverture. Ces réglages restent sur l’appareil et ne changent rien au texte biblique : ils en modifient seulement la présentation.</p>
+  <h2>Catéchuménat</h2>
+  <p>La page Catéchuménat présente les étapes de la préparation au baptême des jeunes et des adultes, d’après le Rituel de l’initiation chrétienne des adultes, avec leurs dates pour l’année en cours (appel décisif, scrutins, veillée pascale, mystagogie), et le plan du parcours « Je crois en Dieu » de frère Paul-Adrien d’Hardemare (L’Amour Vaincra, diocèse de Paris, éditions Mame) pour suivre sa progression. Lectio n’est pas liée à ce parcours ; le jour, l’heure et le lieu des célébrations sont fixés par chaque paroisse et chaque diocèse.</p>
   <div id="ap-app"></div>
  </div></div></section>
 </main>
@@ -652,9 +686,9 @@ if (typeof module !== 'undefined') module.exports = LIT;
 {
 const BOOKS = [{"id": "gn", "u": "GEN", "a": "Gn", "s": "Genèse", "t": "Livre de la Genèse", "g": "Pentateuque", "T": "AT", "n": 50, "v": 1533}, {"id": "ex", "u": "EXO", "a": "Ex", "s": "Exode", "t": "Livre de l’Exode", "g": "Pentateuque", "T": "AT", "n": 40, "v": 1213}, {"id": "lv", "u": "LEV", "a": "Lv", "s": "Lévitique", "t": "Livre du Lévitique", "g": "Pentateuque", "T": "AT", "n": 27, "v": 859}, {"id": "nb", "u": "NUM", "a": "Nb", "s": "Nombres", "t": "Livre des Nombres", "g": "Pentateuque", "T": "AT", "n": 36, "v": 1289}, {"id": "dt", "u": "DEU", "a": "Dt", "s": "Deutéronome", "t": "Livre du Deutéronome", "g": "Pentateuque", "T": "AT", "n": 34, "v": 956}, {"id": "jos", "u": "JOS", "a": "Jos", "s": "Josué", "t": "Livre de Josué", "g": "Livres historiques", "T": "AT", "n": 24, "v": 656}, {"id": "jg", "u": "JDG", "a": "Jg", "s": "Juges", "t": "Livre des Juges", "g": "Livres historiques", "T": "AT", "n": 21, "v": 618}, {"id": "rt", "u": "RUT", "a": "Rt", "s": "Ruth", "t": "Livre de Ruth", "g": "Livres historiques", "T": "AT", "n": 4, "v": 85}, {"id": "1s", "u": "1SA", "a": "1S", "s": "1 Samuel", "t": "Premier livre de Samuel", "g": "Livres historiques", "T": "AT", "n": 31, "v": 811}, {"id": "2s", "u": "2SA", "a": "2S", "s": "2 Samuel", "t": "Deuxième livre de Samuel", "g": "Livres historiques", "T": "AT", "n": 24, "v": 695}, {"id": "1r", "u": "1KI", "a": "1R", "s": "1 Rois", "t": "Premier livre des Rois", "g": "Livres historiques", "T": "AT", "n": 22, "v": 817}, {"id": "2r", "u": "2KI", "a": "2R", "s": "2 Rois", "t": "Deuxième livre des Rois", "g": "Livres historiques", "T": "AT", "n": 25, "v": 719}, {"id": "1ch", "u": "1CH", "a": "1Ch", "s": "1 Chroniques", "t": "Premier livre des Chroniques", "g": "Livres historiques", "T": "AT", "n": 29, "v": 941}, {"id": "2ch", "u": "2CH", "a": "2Ch", "s": "2 Chroniques", "t": "Deuxième livre des Chroniques", "g": "Livres historiques", "T": "AT", "n": 36, "v": 822}, {"id": "esd", "u": "EZR", "a": "Esd", "s": "Esdras", "t": "Livre d’Esdras", "g": "Livres historiques", "T": "AT", "n": 10, "v": 280}, {"id": "ne", "u": "NEH", "a": "Ne", "s": "Néhémie", "t": "Livre de Néhémie", "g": "Livres historiques", "T": "AT", "n": 13, "v": 406}, {"id": "tb", "u": "TOB", "a": "Tb", "s": "Tobie", "t": "Livre de Tobie", "g": "Livres historiques", "T": "AT", "n": 14, "v": 246}, {"id": "jdt", "u": "JDT", "a": "Jdt", "s": "Judith", "t": "Livre de Judith", "g": "Livres historiques", "T": "AT", "n": 16, "v": 346}, {"id": "est", "u": "EST", "a": "Est", "s": "Esther", "t": "Livre d’Esther", "g": "Livres historiques", "T": "AT", "n": 16, "v": 275}, {"id": "1m", "u": "1MA", "a": "1M", "s": "1 Maccabées", "t": "Premier livre des Martyrs d’Israël (1 Maccabées)", "g": "Livres historiques", "T": "AT", "n": 16, "v": 925}, {"id": "2m", "u": "2MA", "a": "2M", "s": "2 Maccabées", "t": "Deuxième livre des Martyrs d’Israël (2 Maccabées)", "g": "Livres historiques", "T": "AT", "n": 15, "v": 556}, {"id": "jb", "u": "JOB", "a": "Jb", "s": "Job", "t": "Livre de Job", "g": "Livres poétiques et sapientiaux", "T": "AT", "n": 42, "v": 1070}, {"id": "ps", "u": "PSA", "a": "Ps", "s": "Psaumes", "t": "Livre des Psaumes", "g": "Livres poétiques et sapientiaux", "T": "AT", "n": 150, "v": 2528}, {"id": "pr", "u": "PRO", "a": "Pr", "s": "Proverbes", "t": "Livre des Proverbes", "g": "Livres poétiques et sapientiaux", "T": "AT", "n": 31, "v": 915}, {"id": "qo", "u": "ECC", "a": "Qo", "s": "Qohèleth", "t": "Livre de Qohèleth (l’Ecclésiaste)", "g": "Livres poétiques et sapientiaux", "T": "AT", "n": 12, "v": 221}, {"id": "ct", "u": "SNG", "a": "Ct", "s": "Cantique des cantiques", "t": "Cantique des cantiques", "g": "Livres poétiques et sapientiaux", "T": "AT", "n": 8, "v": 117}, {"id": "sg", "u": "WIS", "a": "Sg", "s": "Sagesse", "t": "Livre de la Sagesse", "g": "Livres poétiques et sapientiaux", "T": "AT", "n": 19, "v": 436}, {"id": "si", "u": "SIR", "a": "Si", "s": "Ben Sira", "t": "Livre de Ben Sira le Sage (Siracide)", "g": "Livres poétiques et sapientiaux", "T": "AT", "n": 51, "v": 1363}, {"id": "is", "u": "ISA", "a": "Is", "s": "Isaïe", "t": "Livre d’Isaïe", "g": "Livres prophétiques", "T": "AT", "n": 66, "v": 1290}, {"id": "jr", "u": "JER", "a": "Jr", "s": "Jérémie", "t": "Livre de Jérémie", "g": "Livres prophétiques", "T": "AT", "n": 52, "v": 1364}, {"id": "lm", "u": "LAM", "a": "Lm", "s": "Lamentations", "t": "Livre des Lamentations", "g": "Livres prophétiques", "T": "AT", "n": 5, "v": 154}, {"id": "ba", "u": "BAR", "a": "Ba", "s": "Baruch", "t": "Livre de Baruch", "g": "Livres prophétiques", "T": "AT", "n": 6, "v": 213}, {"id": "ez", "u": "EZK", "a": "Ez", "s": "Ézékiel", "t": "Livre d’Ézékiel", "g": "Livres prophétiques", "T": "AT", "n": 48, "v": 1273}, {"id": "dn", "u": "DAN", "a": "Dn", "s": "Daniel", "t": "Livre de Daniel", "g": "Livres prophétiques", "T": "AT", "n": 14, "v": 530}, {"id": "os", "u": "HOS", "a": "Os", "s": "Osée", "t": "Livre d’Osée", "g": "Livres prophétiques", "T": "AT", "n": 14, "v": 197}, {"id": "jl", "u": "JOL", "a": "Jl", "s": "Joël", "t": "Livre de Joël", "g": "Livres prophétiques", "T": "AT", "n": 4, "v": 73}, {"id": "am", "u": "AMO", "a": "Am", "s": "Amos", "t": "Livre d’Amos", "g": "Livres prophétiques", "T": "AT", "n": 9, "v": 146}, {"id": "ab", "u": "OBA", "a": "Ab", "s": "Abdias", "t": "Livre d’Abdias", "g": "Livres prophétiques", "T": "AT", "n": 1, "v": 21}, {"id": "jon", "u": "JON", "a": "Jon", "s": "Jonas", "t": "Livre de Jonas", "g": "Livres prophétiques", "T": "AT", "n": 4, "v": 48}, {"id": "mi", "u": "MIC", "a": "Mi", "s": "Michée", "t": "Livre de Michée", "g": "Livres prophétiques", "T": "AT", "n": 7, "v": 105}, {"id": "na", "u": "NAM", "a": "Na", "s": "Nahum", "t": "Livre de Nahum", "g": "Livres prophétiques", "T": "AT", "n": 3, "v": 47}, {"id": "ha", "u": "HAB", "a": "Ha", "s": "Habacuc", "t": "Livre d’Habacuc", "g": "Livres prophétiques", "T": "AT", "n": 3, "v": 56}, {"id": "so", "u": "ZEP", "a": "So", "s": "Sophonie", "t": "Livre de Sophonie", "g": "Livres prophétiques", "T": "AT", "n": 3, "v": 53}, {"id": "ag", "u": "HAG", "a": "Ag", "s": "Aggée", "t": "Livre d’Aggée", "g": "Livres prophétiques", "T": "AT", "n": 2, "v": 38}, {"id": "za", "u": "ZEC", "a": "Za", "s": "Zacharie", "t": "Livre de Zacharie", "g": "Livres prophétiques", "T": "AT", "n": 14, "v": 211}, {"id": "ml", "u": "MAL", "a": "Ml", "s": "Malachie", "t": "Livre de Malachie", "g": "Livres prophétiques", "T": "AT", "n": 3, "v": 55}, {"id": "mt", "u": "MAT", "a": "Mt", "s": "Matthieu", "t": "Évangile de Jésus-Christ selon saint Matthieu", "g": "Évangiles", "T": "NT", "n": 28, "v": 1071}, {"id": "mc", "u": "MRK", "a": "Mc", "s": "Marc", "t": "Évangile de Jésus-Christ selon saint Marc", "g": "Évangiles", "T": "NT", "n": 16, "v": 679}, {"id": "lc", "u": "LUK", "a": "Lc", "s": "Luc", "t": "Évangile de Jésus-Christ selon saint Luc", "g": "Évangiles", "T": "NT", "n": 24, "v": 1151}, {"id": "jn", "u": "JHN", "a": "Jn", "s": "Jean", "t": "Évangile de Jésus-Christ selon saint Jean", "g": "Évangiles", "T": "NT", "n": 21, "v": 879}, {"id": "ac", "u": "ACT", "a": "Ac", "s": "Actes des Apôtres", "t": "Livre des Actes des Apôtres", "g": "Actes des Apôtres", "T": "NT", "n": 28, "v": 1006}, {"id": "rm", "u": "ROM", "a": "Rm", "s": "Romains", "t": "Lettre de saint Paul aux Romains", "g": "Lettres de saint Paul", "T": "NT", "n": 16, "v": 433}, {"id": "1co", "u": "1CO", "a": "1Co", "s": "1 Corinthiens", "t": "Première lettre de saint Paul aux Corinthiens", "g": "Lettres de saint Paul", "T": "NT", "n": 16, "v": 437}, {"id": "2co", "u": "2CO", "a": "2Co", "s": "2 Corinthiens", "t": "Deuxième lettre de saint Paul aux Corinthiens", "g": "Lettres de saint Paul", "T": "NT", "n": 13, "v": 256}, {"id": "ga", "u": "GAL", "a": "Ga", "s": "Galates", "t": "Lettre de saint Paul aux Galates", "g": "Lettres de saint Paul", "T": "NT", "n": 6, "v": 149}, {"id": "ep", "u": "EPH", "a": "Ep", "s": "Éphésiens", "t": "Lettre de saint Paul aux Éphésiens", "g": "Lettres de saint Paul", "T": "NT", "n": 6, "v": 155}, {"id": "ph", "u": "PHP", "a": "Ph", "s": "Philippiens", "t": "Lettre de saint Paul aux Philippiens", "g": "Lettres de saint Paul", "T": "NT", "n": 4, "v": 104}, {"id": "col", "u": "COL", "a": "Col", "s": "Colossiens", "t": "Lettre de saint Paul aux Colossiens", "g": "Lettres de saint Paul", "T": "NT", "n": 4, "v": 95}, {"id": "1th", "u": "1TH", "a": "1Th", "s": "1 Thessaloniciens", "t": "Première lettre de saint Paul aux Thessaloniciens", "g": "Lettres de saint Paul", "T": "NT", "n": 5, "v": 89}, {"id": "2th", "u": "2TH", "a": "2Th", "s": "2 Thessaloniciens", "t": "Deuxième lettre de saint Paul aux Thessaloniciens", "g": "Lettres de saint Paul", "T": "NT", "n": 3, "v": 47}, {"id": "1tm", "u": "1TI", "a": "1Tm", "s": "1 Timothée", "t": "Première lettre de saint Paul à Timothée", "g": "Lettres de saint Paul", "T": "NT", "n": 6, "v": 113}, {"id": "2tm", "u": "2TI", "a": "2Tm", "s": "2 Timothée", "t": "Deuxième lettre de saint Paul à Timothée", "g": "Lettres de saint Paul", "T": "NT", "n": 4, "v": 83}, {"id": "tt", "u": "TIT", "a": "Tt", "s": "Tite", "t": "Lettre de saint Paul à Tite", "g": "Lettres de saint Paul", "T": "NT", "n": 3, "v": 46}, {"id": "phm", "u": "PHM", "a": "Phm", "s": "Philémon", "t": "Lettre de saint Paul à Philémon", "g": "Lettres de saint Paul", "T": "NT", "n": 1, "v": 25}, {"id": "he", "u": "HEB", "a": "He", "s": "Hébreux", "t": "Lettre aux Hébreux", "g": "Lettre aux Hébreux", "T": "NT", "n": 13, "v": 303}, {"id": "jc", "u": "JAS", "a": "Jc", "s": "Jacques", "t": "Lettre de saint Jacques", "g": "Lettres catholiques", "T": "NT", "n": 5, "v": 108}, {"id": "1p", "u": "1PE", "a": "1P", "s": "1 Pierre", "t": "Première lettre de saint Pierre", "g": "Lettres catholiques", "T": "NT", "n": 5, "v": 105}, {"id": "2p", "u": "2PE", "a": "2P", "s": "2 Pierre", "t": "Deuxième lettre de saint Pierre", "g": "Lettres catholiques", "T": "NT", "n": 3, "v": 61}, {"id": "1jn", "u": "1JN", "a": "1Jn", "s": "1 Jean", "t": "Première lettre de saint Jean", "g": "Lettres catholiques", "T": "NT", "n": 5, "v": 105}, {"id": "2jn", "u": "2JN", "a": "2Jn", "s": "2 Jean", "t": "Deuxième lettre de saint Jean", "g": "Lettres catholiques", "T": "NT", "n": 1, "v": 13}, {"id": "3jn", "u": "3JN", "a": "3Jn", "s": "3 Jean", "t": "Troisième lettre de saint Jean", "g": "Lettres catholiques", "T": "NT", "n": 1, "v": 15}, {"id": "jude", "u": "JUD", "a": "Jude", "s": "Jude", "t": "Lettre de saint Jude", "g": "Lettres catholiques", "T": "NT", "n": 1, "v": 25}, {"id": "ap", "u": "REV", "a": "Ap", "s": "Apocalypse", "t": "Livre de l’Apocalypse", "g": "Apocalypse", "T": "NT", "n": 22, "v": 405}];
 const PWA = true;            // true dans l’appli installable (GitHub Pages)
-const BUILD = "2026.11.20-8";           // version de l’appli
+const BUILD = "2026.11.27-1";           // version de l’appli
 const APPURL = "https://nthfv.github.io/lectio/";         // adresse de l’appli installable
-const DH = {"analyses": "4604483df0", "feed": "9330849f96", "calendrier": "2fd3944f07", "gn": "61aa16be77", "ex": "3d60284703", "lv": "d9a992e751", "nb": "001e448ae1", "dt": "8efcefaf38", "jos": "2bf0e226b7", "jg": "75ce8ef50b", "rt": "cb6fa4e13d", "1s": "ed3598dcb4", "2s": "56cf63eb40", "1r": "090ae225ee", "2r": "fb6744212c", "1ch": "cbec2599f6", "2ch": "860e23f0d4", "esd": "5950a10a73", "ne": "74e0a37526", "tb": "43fc77626b", "jdt": "8a674cc968", "est": "aa8f21f173", "1m": "b7d0fe9c6a", "2m": "61cd5d1dce", "jb": "0cee0589a3", "ps": "5c7135afc5", "pr": "009cde48f7", "qo": "7485f47e43", "ct": "9e7aee22e4", "sg": "f81388396d", "si": "cf1d2d8ae0", "is": "a1ac17620c", "jr": "fe15080c40", "lm": "cf06106648", "ba": "90f9c534b5", "ez": "fd146b0bd1", "dn": "62ff46d2b2", "os": "f0591038ab", "jl": "5193104af6", "am": "8266cc1d5f", "ab": "be0785064d", "jon": "4b6bf93e1c", "mi": "b5ccc33d48", "na": "803b73457b", "ha": "bc7868f195", "so": "7908013aa9", "ag": "7bea7d1cd9", "za": "55eab2ee45", "ml": "81ae34c797", "mt": "8c73175070", "mc": "87f50e924e", "lc": "d262fa00a0", "jn": "367c505983", "ac": "b25cd27915", "rm": "cf088390cd", "1co": "c369b213d1", "2co": "34fcc5680f", "ga": "bbf1b3ced4", "ep": "f9a42b5555", "ph": "37733e42d4", "col": "79602a3980", "1th": "cf990d786d", "2th": "87bdab8c92", "1tm": "b757a23db2", "2tm": "b236a6b032", "tt": "460e02be9e", "phm": "8465cea793", "he": "9bab10a198", "jc": "6d56018212", "1p": "60720efe74", "2p": "0acd0ff0dd", "1jn": "12d9c8331a", "2jn": "80cc455771", "3jn": "3ce7c7763c", "jude": "40a02c3d04", "ap": "281611bb53"};                 // empreintes des fichiers de données (appli installable)
+const DH = {"analyses": "4604483df0", "feed": "9330849f96", "calendrier": "92b6bee078", "gn": "61aa16be77", "ex": "3d60284703", "lv": "d9a992e751", "nb": "001e448ae1", "dt": "8efcefaf38", "jos": "2bf0e226b7", "jg": "75ce8ef50b", "rt": "cb6fa4e13d", "1s": "ed3598dcb4", "2s": "56cf63eb40", "1r": "090ae225ee", "2r": "fb6744212c", "1ch": "cbec2599f6", "2ch": "860e23f0d4", "esd": "5950a10a73", "ne": "74e0a37526", "tb": "43fc77626b", "jdt": "8a674cc968", "est": "aa8f21f173", "1m": "b7d0fe9c6a", "2m": "61cd5d1dce", "jb": "0cee0589a3", "ps": "5c7135afc5", "pr": "009cde48f7", "qo": "7485f47e43", "ct": "9e7aee22e4", "sg": "f81388396d", "si": "cf1d2d8ae0", "is": "a1ac17620c", "jr": "fe15080c40", "lm": "cf06106648", "ba": "90f9c534b5", "ez": "fd146b0bd1", "dn": "62ff46d2b2", "os": "f0591038ab", "jl": "5193104af6", "am": "8266cc1d5f", "ab": "be0785064d", "jon": "4b6bf93e1c", "mi": "b5ccc33d48", "na": "803b73457b", "ha": "bc7868f195", "so": "7908013aa9", "ag": "7bea7d1cd9", "za": "55eab2ee45", "ml": "81ae34c797", "mt": "8c73175070", "mc": "87f50e924e", "lc": "d262fa00a0", "jn": "367c505983", "ac": "b25cd27915", "rm": "cf088390cd", "1co": "c369b213d1", "2co": "34fcc5680f", "ga": "bbf1b3ced4", "ep": "f9a42b5555", "ph": "37733e42d4", "col": "79602a3980", "1th": "cf990d786d", "2th": "87bdab8c92", "1tm": "b757a23db2", "2tm": "b236a6b032", "tt": "460e02be9e", "phm": "8465cea793", "he": "9bab10a198", "jc": "6d56018212", "1p": "60720efe74", "2p": "0acd0ff0dd", "1jn": "12d9c8331a", "2jn": "80cc455771", "3jn": "3ce7c7763c", "jude": "40a02c3d04", "ap": "281611bb53"};                 // empreintes des fichiers de données (appli installable)
 const HEART = '<svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20z"/></svg>';
 const ICO = {
  book: '<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>',
@@ -706,6 +740,7 @@ function capsy(t) { const L = t.replace(/[^A-Za-zÀ-ÿŒœ]/g, ''); if (L.length
 /* ---------- vos données : versets aimés, endroit de lecture, position dans le fil ----------
    Tout tient dans un seul objet (clé « lectio.state », champ v = version du format), recopié dans IndexedDB.
    Champ facultatif « prefs » : réglages de la page Paramètres (propres à cet appareil, absents des anciennes données).
+   Champ facultatif « kt » : numéros des modules cochés du parcours « Je crois en Dieu » (page Catéchuménat).
    Règle pour les versions futures : relire cet objet tel quel et le faire évoluer, ne jamais l’effacer. */
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
 const ID_RX = /^([a-z0-9]+)-(\d+)-(\d+)(?:-(\d+))?$/;
@@ -757,7 +792,7 @@ function mergeState(s) {
  return ch;
 }
 // la copie IndexedDB n’est réécrite qu’après avoir été relue et fusionnée : aucune écriture ne peut l’écraser avant
-const idbReady = idb.get('state').then(raw => { const s = asState(raw); if (s && !ST.prefs && s.prefs) prefsFrom(s); if (s && mergeState(s)) { canSave = LS.set('lectio.state', JSON.stringify(ST)); refreshAll(); } });
+const idbReady = idb.get('state').then(raw => { const s = asState(raw); if (s && !ST.prefs && s.prefs) prefsFrom(s); if (s && !ST.kt && s.kt) ktFrom(s); if (s && mergeState(s)) { canSave = LS.set('lectio.state', JSON.stringify(ST)); refreshAll(); } });
 function save(silent, lazy) {
  canSave = LS.set('lectio.state', JSON.stringify(ST));
  try { if (!silent && ACC) syncSoon(lazy ? 30000 : 2500); } catch (e) {}
@@ -768,7 +803,7 @@ const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => save(fals
 addEventListener('pagehide', () => save(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(true); });
 // un autre onglet de Lectio a enregistré : on fusionne (sans réécrire, pour éviter les allers-retours)
-addEventListener('storage', e => { if (e.key === 'lectio.state' && e.newValue) { const s = asState(e.newValue); if (s && mergeState(s)) refreshAll(); if (s) prefsFrom(s); } });
+addEventListener('storage', e => { if (e.key === 'lectio.state' && e.newValue) { const s = asState(e.newValue); if (s && mergeState(s)) refreshAll(); if (s) { prefsFrom(s); ktFrom(s); } } });
 const liked = id => !!(ST.likes[id] && !ST.likes[id].del);
 function setLike(item, on) {
  const prev = ST.likes[item.id];
@@ -1812,7 +1847,7 @@ function calRules(from, to) {
 }
 function calDesc(f, extra) {
  if (!f) return '';
- return `<div class="cdesc">${f.quoi ? `<p>${esc(f.quoi)}</p>` : ''}${f.faire && f.faire.length ? `<h4>À faire</h4><ul>${f.faire.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${f.att ? `<h4>L’attitude</h4><p class="catt">${esc(f.att)}</p>` : ''}${extra || ''}</div>`;
+ return `<div class="cdesc">${f.quoi ? `<p>${esc(f.quoi)}</p>` : ''}${f.faire && f.faire.length ? `<h4>À faire</h4><ul>${f.faire.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${f.att ? `<h4>L’attitude</h4><p class="catt">${esc(f.att)}</p>` : ''}${f.lien ? `<p class="clink"><a href="${esc(f.lien[0])}">${esc(f.lien[1])} ›</a></p>` : ''}${extra || ''}</div>`;
 }
 const calRange = (s, e) => {
  const a = dayFmt(s, { day: 'numeric', month: 'long' }), b = dayFmt(e, { day: 'numeric', month: 'long', year: 'numeric' });
@@ -1887,16 +1922,135 @@ async function renderCal() {
  el.querySelector('.calpast').onclick = () => { calPast = !calPast; renderCal(); };
  el.querySelectorAll('[data-jump]').forEach(a => a.onclick = ev => { ev.preventDefault(); const t = el.querySelector(`[data-iso="${a.dataset.jump}"] details`); if (t) { t.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
 }
+/* ---------- Catéchuménat : se préparer au baptême ----------
+   Étapes de l’année d’après le Rituel de l’initiation chrétienne des adultes, datées à partir de Pâques (elles changent
+   donc d’elles-mêmes chaque année) ; plan du parcours « Je crois en Dieu » (frère Paul-Adrien d’Hardemare, L’Amour Vaincra,
+   diocèse de Paris, Mame), dont seuls les titres sont repris. Modules cochés : lectio.state › kt (champ facultatif). */
+const KT_PARCOURS = 'https://dioceseparis.fr/-le-parcours-je-crois-en-dieu-.html';
+const KT_CH = [
+ ['Rencontrer Dieu en priant', ['Le signe de croix', '« Notre Père »', '« Je vous salue, Marie ! »']],
+ ['Dieu veut nous sauver', ['Le mystère du mal', 'Jésus et l’annonce de l’évangile', 'Mort et résurrection de Jésus']],
+ ['Découvrir la parole de Dieu à travers la Bible', ['Faire ses premiers pas dans la Bible', 'L’Ancien Testament', 'Le Nouveau Testament']],
+ ['Devenir chrétien grâce à l’Église', ['La communauté fondée par Jésus t’attend', 'Le baptême, porte d’entrée de la vie éternelle', 'La messe : le rendez-vous incontournable', 'Le sacrement de réconciliation']],
+ ['La foi chrétienne', ['L’origine : la Trinité', 'La vie après la mort', 'Le Credo : un résumé de la foi']],
+ ['La spiritualité chrétienne : un art de vivre la grâce de Dieu', ['Les grands principes de la vie chrétienne', 'Le combat spirituel, se convertir', 'Cultiver le bien, se sanctifier']],
+ ['La tradition catholique', ['Les sacrements et les grandes étapes de la vie', 'Fêtes et coutumes catholiques', 'L’enseignement officiel de l’Église catholique']],
+ ['Être chrétien au XXIe siècle', ['La sexualité dans la société contemporaine', 'L’engagement social des chrétiens', 'Trouver sa place dans l’Église']],
+ ['Le catholicisme et les autres religions', ['Athéisme et spiritualités non religieuses', 'Les monothéismes non chrétiens', 'Les différentes confessions chrétiennes']],
+ ['La vie éternelle', ['Le jugement dernier', 'Se préparer au Ciel', 'Les habitants du Ciel']],
+];
+const KT_N = KT_CH.reduce((n, c) => n + c[1].length, 0);
+const fr = s => s.replace(/'/g, '’').replace(/ :/g, ' :').replace(/ ([;!?])/g, ' $1').replace(/« /g, '« ').replace(/ »/g, ' »');
+function ktDone() { return new Set((Array.isArray(ST.kt) ? ST.kt : []).filter(n => Number.isInteger(n) && n >= 1 && n <= KT_N)); }
+function ktFrom(s) { // modules cochés dans un autre onglet, ou retrouvés dans la copie IndexedDB
+ if (!s || !Array.isArray(s.kt) || JSON.stringify(s.kt) === JSON.stringify(ST.kt)) return;
+ ST.kt = s.kt; renderKtCard(); if (current.view === 'catechumenat') renderKt();
+}
+function ktSteps(today) { // l’année du catéchuménat : celle dont la Pentecôte n’est pas encore passée
+ let y = +today.slice(0, 4), E = isoOf(LIT.easter(y));
+ if (today > shiftIso(E, 49)) E = isoOf(LIT.easter(++y));
+ const d = k => shiftIso(E, k), V = COLORS.violet[1], W = COLORS.blanc[1], R = COLORS.rouge[1], G = 'var(--muted)';
+ const S = [ // until : fin du temps qui suit l’étape (pour savoir où l’on en est), to : vraie période affichée
+  { id: 'temps', t: 'Le temps du catéchuménat', court: 'le temps du catéchuménat', from: shiftIso(isoOf(LIT.easter(y - 1)), 50), to: d(-43), c: G, sub: 'jusqu’à l’appel décisif',
+   quoi: "Après l'entrée en catéchuménat, célébrée en paroisse quand le candidat est prêt, vient un temps de formation et de conversion : rencontres avec l'équipe d'accompagnement, catéchèse, prière et messe du dimanche. Il dure en moyenne deux ans.",
+   faire: ["Suivre les rencontres et les modules du parcours", "Aller à la messe chaque dimanche", "Prier chaque jour, même quelques minutes", "Choisir son parrain ou sa marraine : un catholique d'au moins 16 ans, confirmé, qui a reçu l'eucharistie et vit de sa foi", "Dans beaucoup de diocèses, écrire à l'évêque pour lui demander le baptême"],
+   att: "La confiance : on ne devient pas chrétien seul ni en un jour, et c'est Dieu qui fait le premier pas." },
+  { id: 'appel', t: 'L’appel décisif', court: 'l’appel décisif', from: d(-42), until: d(-29), c: V, sub: '1er dimanche de Carême · avec l’évêque, souvent à la cathédrale',
+   quoi: "L'évêque appelle par leur nom les catéchumènes qui seront baptisés à Pâques. Les parrains et marraines témoignent pour eux et chacun inscrit son nom : les catéchumènes deviennent des « appelés » et entrent dans le dernier temps de préparation, plus spirituel. Selon les diocèses, la célébration a lieu ce dimanche ou la veille.",
+   faire: ["Venir avec son parrain ou sa marraine", "Vivre le Carême : prière, jeûne et partage"],
+   att: "La joie d'être appelé par son nom : c'est Dieu qui choisit et qui donne.", liens: [['Lectures de la messe de ce dimanche', `#messe-${d(-42)}`]] },
+  { id: 'scr1', t: '1er scrutin : la Samaritaine', court: 'le 1er scrutin', from: d(-28), until: d(-22), c: V, sub: '3e dimanche de Carême · à la messe de votre paroisse',
+   quoi: "La communauté prie pour les appelés, et le prêtre demande pour eux, par une prière de délivrance (exorcisme), d'être libérés du mal et fortifiés. On lit l'évangile de la Samaritaine, à qui Jésus promet l'eau vive. Dans la semaine qui suit, l'Église remet souvent aux appelés le Credo, qu'ils rediront le Samedi saint.",
+   faire: ["Lire l'évangile de la Samaritaine (Jn 4, 5-42)", "Apprendre le Credo"],
+   att: "La soif de Dieu, qui seul peut combler le cœur.", liens: [['Jn 4, 5-42', '#lire-jn-4-5']] },
+  { id: 'scr2', t: '2e scrutin : l’aveugle-né', court: 'le 2e scrutin', from: d(-21), until: d(-15), c: V, sub: '4e dimanche de Carême',
+   quoi: "Deuxième scrutin, avec l'évangile de l'aveugle-né : le Christ est la lumière du monde et ouvre les yeux de la foi.",
+   faire: ["Lire l'évangile de l'aveugle-né (Jn 9, 1-41)", "Demander au Christ de voir sa vie à sa lumière"],
+   att: "Se laisser éclairer.", liens: [['Jn 9, 1-41', '#lire-jn-9']] },
+  { id: 'scr3', t: '3e scrutin : Lazare', court: 'le 3e scrutin', from: d(-14), until: d(-2), c: V, sub: '5e dimanche de Carême',
+   quoi: "Troisième scrutin, avec l'évangile de la résurrection de Lazare : le Christ est la résurrection et la vie. Dans la semaine qui suit, l'Église remet souvent aux appelés le Notre Père, la prière des enfants de Dieu.",
+   faire: ["Lire l'évangile de Lazare (Jn 11, 1-45)", "Prier lentement le Notre Père chaque jour"],
+   att: "L'espérance : avec le Christ, la mort n'a pas le dernier mot.", liens: [['Jn 11, 1-45', '#lire-jn-11']] },
+  { id: 'samedi', t: 'Samedi saint : les derniers rites', court: 'les derniers rites du Samedi saint', from: d(-1), c: V, sub: 'dans la journée',
+   quoi: "Jour de silence, de prière et souvent de retraite. Selon les paroisses, les appelés redisent le Credo devant l'Église et reçoivent le rite de l'Effétah, d'après la parole de Jésus « Ephphata », c'est-à-dire « ouvre-toi » (Mc 7, 34) : que leurs oreilles et leur bouche s'ouvrent à la Parole de Dieu.",
+   faire: ["Garder la journée pour le silence et la prière", "Préparer la veillée avec son parrain ou sa marraine"],
+   att: "Attendre avec le Christ au tombeau, dans la confiance." },
+  { id: 'veillee', t: 'Veillée pascale : baptême, confirmation, eucharistie', court: 'la veillée pascale', from: d(-1), c: W, sub: 'le soir, nuit de Pâques',
+   quoi: "Au cœur de la nuit de Pâques, les appelés sont baptisés, reçoivent la confirmation et communient pour la première fois. Ils reçoivent le vêtement blanc et un cierge allumé au cierge pascal. Dans certains diocèses, la confirmation est célébrée un peu plus tard, souvent à la Pentecôte.",
+   faire: ["Venir avec son parrain ou sa marraine, et inviter ses proches", "Garder son cierge de baptême et la date de ce jour"],
+   att: "L'action de grâce : naître de nouveau, de l'eau et de l'Esprit (Jn 3, 5).", liens: [['Lectures de la veillée pascale', `#messe-${E}`], ['Rm 6, 3-11', '#lire-rm-6-3']] },
+  { id: 'mysta', t: 'Le temps de la mystagogie', court: 'le temps de la mystagogie', from: E, to: d(48), c: W, sub: 'de Pâques à la Pentecôte',
+   quoi: "Les nouveaux baptisés, ou néophytes, vivent avec leur communauté les dimanches du temps pascal et approfondissent les sacrements reçus. Le 2e dimanche de Pâques s'appelle traditionnellement « in albis » : les nouveaux baptisés y déposaient leur vêtement blanc.",
+   faire: ["Aller à la messe chaque dimanche", "Relire avec son accompagnateur ce que les sacrements ont changé", "Trouver sa place dans la paroisse : un service, un groupe, la prière"],
+   att: "La gratitude et la persévérance." },
+  { id: 'pentecote', t: 'Pentecôte : envoyés en mission', court: 'la Pentecôte', from: d(49), c: R, sub: 'fin du temps pascal',
+   quoi: "Le don de l'Esprit Saint clôt le temps pascal et la mystagogie : les nouveaux baptisés sont envoyés en mission. Dans certains diocèses, c'est aussi le jour de leur confirmation. La première année après le baptême, souvent appelée néophytat, aide à grandir dans la foi.",
+   faire: ["Prier l'Esprit Saint", "Continuer à se former : la foi grandit toute la vie"],
+   att: "L'élan missionnaire." },
+ ];
+ return { E, y, S };
+}
+const ktWhen = (iso, o) => dayFmt(iso, Object.assign({ weekday: 'long', day: 'numeric', month: 'long' }, o)).replace(/ 1 /, ' 1er ');
+function ktState(today) { // étape en cours et prochaine étape (le Samedi saint : les derniers rites, puis la veillée le soir)
+ const K = ktSteps(today);
+ const cur = K.S.find(s => s.from <= today && today <= (s.until || s.to || s.from)) || K.S[0];
+ const next = K.S.slice(K.S.indexOf(cur) + 1).find(s => s.from >= today && s.id !== 'mysta') || null;
+ return Object.assign(K, { cur, next });
+}
+function renderKtCard() {
+ const el = $('#ktcard'); if (!el) return;
+ if (!P.kthome) { el.innerHTML = ''; return; }
+ const today = isoLocal(new Date()), K = ktState(today), n = ktDone().size;
+ const nx = K.next ? `Prochaine étape : ${K.next.court}, ${K.next.from === today ? 'aujourd’hui' : ktWhen(K.next.from)}` : `En ce moment : ${K.cur.court}`;
+ el.innerHTML = `<a class="resume" href="#catechumenat"><span><span class="kick">Catéchuménat ${K.y - 1}-${K.y}</span><br><b>Se préparer au baptême</b><br><span class="cg">${esc(fr(nx))}${n ? ` · parcours : ${n} module${n > 1 ? 's' : ''} sur ${KT_N}` : ''}</span></span>${ICO.next}</a>`;
+}
+function renderKt() {
+ const el = $('#kt'); if (!el) return;
+ const today = isoLocal(new Date()), K = ktState(today), done = ktDone();
+ const date = s => s.to ? (s.id === 'temps' ? `jusqu’au ${ktWhen(s.to, { year: 'numeric' })}` : `du ${ktWhen(s.from, { weekday: undefined })} au ${ktWhen(s.to, { weekday: undefined, year: 'numeric' })}`) : ktWhen(s.from, { year: 'numeric' });
+ const desc = s => `<div class="cdesc"><p>${esc(fr(s.quoi))}</p><h4>À faire</h4><ul>${s.faire.map(x => `<li>${esc(fr(x))}</li>`).join('')}</ul><h4>L’attitude</h4><p class="catt">${esc(fr(s.att))}</p>${s.liens ? `<p class="ktlinks">${s.liens.map(([t, h]) => `<a href="${h}">${esc(t)} ›</a>`).join('')}</p>` : ''}</div>`;
+ const left = K.next ? Math.round((fromIso(K.next.from) - fromIso(today)) / 864e5) : 0;
+ let h = `<div class="ph"><h1>Catéchuménat</h1><p>Se préparer au baptême · année ${K.y - 1}-${K.y} · Pâques le ${esc(ktWhen(K.E, { weekday: undefined, year: 'numeric' }))}</p></div>
+ <div class="ktintro"><p>${esc(fr("Le catéchuménat est le chemin qui conduit vers le baptême un jeune ou un adulte qui demande à devenir chrétien. Il se vit en paroisse, avec une équipe d'accompagnement, un parrain ou une marraine et toute la communauté, et dure en moyenne deux ans. Il s'achève par les trois sacrements de l'initiation chrétienne, baptême, confirmation et eucharistie, reçus pendant la veillée pascale."))}</p></div>
+ <section class="calnow" style="--c:${K.cur.c === 'var(--muted)' ? COLORS.violet[1] : K.cur.c}"><div class="kick">En ce moment</div><h2>${esc(fr(K.cur.t))}</h2><p class="cg">${esc(date(K.cur))}</p>
+  ${K.next ? `<p class="ktnote" style="margin:8px 0 12px">Prochaine étape : <b>${esc(fr(K.next.t))}</b>, ${esc(ktWhen(K.next.from))}${left > 1 ? ` (dans ${left} jours)` : left === 1 ? ' (demain)' : K.next.id === 'veillee' ? ' (ce soir)' : ' (aujourd’hui)'}.</p>` : '<p class="ktnote" style="margin:8px 0 12px">Les nouveaux baptisés vivent le temps pascal avec leur communauté.</p>'}</section>
+ <h2 class="kth2">Les étapes de l’année</h2>
+ <p class="ktnote">${esc(fr("Les dates suivent le calendrier liturgique. Le jour, l'heure et le lieu de chaque célébration sont fixés par votre paroisse et votre diocèse : votre accompagnateur vous les donnera."))}</p>
+ <div class="ktl">${K.S.map(s => { const st = s === K.cur ? 'now' : (s.to || s.from) < today ? 'past' : ''; return `<details class="kts ${st}" style="--c:${s.c}"${s === K.cur ? ' open' : ''}><summary><span class="ct">${esc(fr(s.t))}</span><span class="cg">${esc(date(s))} · ${esc(fr(s.sub))}</span>${s === K.cur ? '<span class="cbs"><span class="cb now">En ce moment</span></span>' : ''}</summary>${desc(s)}</details>`; }).join('')}</div>
+ <h2 class="kth2">Le parcours « Je crois en Dieu »</h2>
+ <div class="ktintro"><p>${esc(fr("Conçu par frère Paul-Adrien d'Hardemare, dominicain, avec l'association L'Amour Vaincra et le diocèse de Paris (éditions Mame, 2024 ; version collège en 2025), ce parcours est proposé aux paroisses et aux aumôneries pour les catéchumènes, les recommençants et tous ceux qui veulent approfondir leur foi."))}</p>
+ <p>${esc(fr("31 modules en 10 chapitres, à vivre en une à trois séances chacun : un passage de la Bible, l'enseignement en vidéo de frère Paul-Adrien, le témoignage d'un « grand témoin », l'essentiel à retenir, des questions de partage, des défis et une prière pour chaque jour. Selon les paroisses, le parcours s'étale sur un, deux ou trois ans : votre accompagnateur vous indiquera le rythme de votre groupe."))}</p></div>
+ <p class="ktnote" id="ktprog"></p><div class="ktbar" aria-hidden="true"><i id="ktbar"></i></div>`;
+ let n = 0;
+ for (const [ti, mods] of KT_CH) {
+  h += `<div class="ktch"><h3>${esc(ti)}</h3>`;
+  for (const m of mods) { n++; h += `<button type="button" class="ktm" data-m="${n}" aria-pressed="${done.has(n)}"><span class="box">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'}</span><span class="mn">${n}</span><span class="mt">${esc(fr(m))}</span></button>`; }
+  h += '</div>';
+ }
+ h += `<p class="ktlinks" style="margin-top:18px"><a href="${KT_PARCOURS}" target="_blank" rel="noopener">Le parcours, ses vidéos et le livre (diocèse de Paris) ›</a></p>
+ <p class="ktnote">${esc(fr("Lectio n'est pas liée à ce parcours : seul son plan est repris ici, pour suivre votre progression. Les étapes suivent le Rituel de l'initiation chrétienne des adultes."))}</p>`;
+ el.innerHTML = h;
+ const prog = () => { const k = ktDone().size; $('#ktprog').textContent = k ? `${k} module${k > 1 ? 's' : ''} sur ${KT_N} · progression gardée sur cet appareil` : `Cochez les modules déjà vus : la progression reste sur cet appareil.`; $('#ktbar').style.width = `${Math.round(100 * k / KT_N)}%`; };
+ prog();
+ el.onclick = e => {
+  const b = e.target.closest('.ktm'); if (!b) return;
+  const m = +b.dataset.m, set = ktDone();
+  if (set.has(m)) set.delete(m); else set.add(m);
+  ST.kt = [...set].sort((a, c) => a - c); save(true);
+  b.setAttribute('aria-pressed', String(set.has(m))); prog(); renderKtCard();
+ };
+}
+
 /* ---------- Paramètres : thème, texte et lecture (réglages propres à cet appareil, dans lectio.state › prefs) ---------- */
 const FS_MIN = 16, FS_MAX = 34;
-const PREF0 = { theme: 'auto', font: 'classique', lh: 'normal', width: 'normale', justify: false, contrast: false, vn: true, vpl: false, heads: true, notes: true, immersive: false, awake: false, med: true, start: 'accueil', calm: false };
+const PREF0 = { theme: 'auto', font: 'classique', lh: 'normal', width: 'normale', justify: false, contrast: false, vn: true, vpl: false, heads: true, notes: true, immersive: false, awake: false, med: true, start: 'accueil', calm: false, kthome: true };
 const P = Object.assign({}, PREF0);
 const THEMES = [['auto', 'Automatique', 'comme l’appareil'], ['clair', 'Clair', ''], ['sepia', 'Sépia', 'papier ancien'], ['sombre', 'Sombre', ''], ['nuit', 'Nuit', 'noir profond']];
 const THEME_C = { clair: ['#ffffff', '#1b1a19', '#a3161c'], sepia: ['#f5eddc', '#2e2418', '#962214'], sombre: ['#121110', '#ecebe7', '#ee6a6d'], nuit: ['#000000', '#d6d3cc', '#e5676a'] };
 const FONTS = { classique: ['Classique', 'var(--serif)'], confort: ['Confort', 'Georgia,"Times New Roman",serif'], moderne: ['Moderne', 'var(--sans)'] };
 const LHS = { serre: ['Serré', '1.5'], normal: ['Normal', '1.68'], aere: ['Aéré', '1.95'] };
 const WIDTHS = { etroite: ['Étroite', '600px'], normale: ['Normale', '700px'], large: ['Large', '860px'] };
-const STARTS = [['accueil', 'L’accueil'], ['messe', 'Les lectures de la messe'], ['calendrier', 'Le calendrier'], ['fil', 'Le fil de versets'], ['reprendre', 'Ma lecture en cours'], ['favoris', 'Mes versets']];
+const STARTS = [['accueil', 'L’accueil'], ['messe', 'Les lectures de la messe'], ['calendrier', 'Le calendrier'], ['fil', 'Le fil de versets'], ['reprendre', 'Ma lecture en cours'], ['favoris', 'Mes versets'], ['catechumenat', 'Le catéchuménat']];
 function loadPrefs() { // réglages enregistrés, complétés par les valeurs par défaut (et les réglages ajoutés plus tard)
  const x = ST.prefs && typeof ST.prefs === 'object' ? ST.prefs : {};
  for (const k of Object.keys(PREF0)) P[k] = typeof x[k] === typeof PREF0[k] ? x[k] : PREF0[k];
@@ -1928,7 +2082,7 @@ function prefsFrom(s) { // réglages changés dans un autre onglet, ou retrouvé
 function setPref(k, v) {
  if (!(k in PREF0) || typeof v !== typeof PREF0[k] || P[k] === v) return;
  P[k] = v; ST.prefs = Object.assign({}, P); save(true);
- applyPrefs(); wakeSync(); syncPrefsUI();
+ applyPrefs(); wakeSync(); syncPrefsUI(); if (k === 'kthome') renderKtCard();
 }
 function syncPrefsUI() {
  const el = $('#parametres'); if (!el) return;
@@ -1942,7 +2096,7 @@ function syncPrefsUI() {
 }
 function resetPrefs() {
  const before = { prefs: Object.assign({}, P), fs: ST.fs };
- const put = (prefs, fs) => { Object.assign(P, prefs); ST.prefs = Object.assign({}, P); ST.fs = fs; save(true); applyPrefs(); wakeSync(); syncPrefsUI(); };
+ const put = (prefs, fs) => { Object.assign(P, prefs); ST.prefs = Object.assign({}, P); ST.fs = fs; save(true); applyPrefs(); wakeSync(); syncPrefsUI(); renderKtCard(); };
  put(PREF0, 20);
  toast('Réglages par défaut rétablis', { label: 'Annuler', fn: () => put(before.prefs, before.fs) });
 }
@@ -2015,6 +2169,9 @@ function renderPrefs() {
  <section class="pgroup"><h2>Fil de versets</h2>
   ${row('Méditations', 'Courte méditation sous chaque verset du fil', sw('med', 'Méditations dans le fil'))}
  </section>
+ <section class="pgroup"><h2>Catéchuménat</h2>
+  ${row('Préparation au baptême sur l’accueil', 'Étape en cours, prochaine célébration et parcours « Je crois en Dieu » · <a href="#catechumenat">Ouvrir</a>', sw('kthome', 'Préparation au baptême sur l’accueil'))}
+ </section>
  <section class="pgroup"><h2>Ouverture et confort</h2>
   ${row('Ouvrir Lectio sur', 'Au lancement de l’appli', `<select class="psel" data-pk="start" aria-label="Ouvrir Lectio sur">${STARTS.map(([v, t]) => `<option value="${v}"${P.start === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`)}
   ${row('Réduire les animations', 'Pas d’effets de mouvement ni de transitions', sw('calm', 'Réduire les animations'))}
@@ -2058,7 +2215,7 @@ function show(v) {
  if (current.view === 'bible' && v !== 'bible') homeY = window.scrollY;
  current.view = v;
  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
- const tab = { bible: 'bible', livre: 'bible', lire: 'bible', apropos: 'bible', messe: 'messe', calendrier: 'calendrier', fil: 'fil', favoris: 'favoris', compte: null, parametres: null }[v];
+ const tab = { bible: 'bible', livre: 'bible', lire: 'bible', apropos: 'bible', messe: 'messe', calendrier: 'calendrier', fil: 'fil', favoris: 'favoris', compte: null, parametres: null, catechumenat: null }[v];
  document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === tab ? 'page' : 'false'));
  $('#gear').setAttribute('aria-current', v === 'parametres' ? 'page' : 'false');
  $('#acct').setAttribute('aria-current', v === 'compte' ? 'page' : 'false');
@@ -2079,10 +2236,11 @@ function route() {
  if (h === 'favoris') { show('favoris'); renderFavs(); window.scrollTo(0, 0); return; }
  if (h === 'compte') { show('compte'); renderAccount(); window.scrollTo(0, 0); return; }
  if (h === 'parametres') { show('parametres'); renderPrefs(); window.scrollTo(0, 0); return; }
+ if (h === 'catechumenat') { show('catechumenat'); renderKt(); window.scrollTo(0, 0); return; }
  if (h === 'sauvegarde') { show('favoris'); const bk = $('#backup'); bk.open = true; renderFavs().then(() => { if (current.view === 'favoris') bk.scrollIntoView({ block: 'start' }); }); return; }
  if (h === 'apropos') { show('apropos'); renderOffline(); window.scrollTo(0, 0); return; }
  const from = current.view;
- show('bible'); renderResume(); renderVday(); renderInstall();
+ show('bible'); renderResume(); renderVday(); renderInstall(); renderKtCard();
  if (from && from !== 'bible') requestAnimationFrame(() => window.scrollTo(0, homeY));
 }
 loadPrefs(); applyPrefs();
@@ -2092,10 +2250,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet()
 window.addEventListener('hashchange', route);
 // page d’ouverture choisie dans Paramètres (seulement quand l’appli s’ouvre sans adresse précise)
 if (!location.hash || location.hash === '#') {
- const L = ST.last, to = { messe: '#messe', calendrier: '#calendrier', fil: '#fil', favoris: '#favoris', reprendre: L && byId[L.b] ? (L.v > 1 ? `#reprendre-${L.b}-${L.c}-${L.v}` : `#lire-${L.b}-${L.c}`) : '' }[P.start];
+ const L = ST.last, to = { messe: '#messe', calendrier: '#calendrier', fil: '#fil', favoris: '#favoris', catechumenat: '#catechumenat', reprendre: L && byId[L.b] ? (L.v > 1 ? `#reprendre-${L.b}-${L.c}-${L.v}` : `#lire-${L.b}-${L.c}`) : '' }[P.start];
  if (to) { try { history.replaceState(null, '', to); } catch (e) { location.hash = to; } }
 }
-renderLit(); lectP.then(renderLit); renderToc(); renderAbout(); $('#acct').classList.toggle('on', !!ACC); route();
+renderLit(); lectP.then(renderLit); renderToc(); renderAbout(); renderKtCard(); $('#acct').classList.toggle('on', !!ACC); route();
 }
 </script>
 </body>

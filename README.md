@@ -13,6 +13,7 @@ Lectio est une appli de lecture de la Bible catholique, à installer sur son té
 - la **messe du jour** : lectures (dans la Bible Crampon, avec le lien vers le texte officiel AELF), fêtes et mémoires des saints du calendrier pour la France ;
 - le temps liturgique du jour (couleur, année A, B ou C, semaine du psautier) ;
 - des **comptes** (nom d’utilisateur ou e-mail + mot de passe) pour retrouver ses versets et sa progression sur un autre téléphone ;
+- une page **Catéchuménat** : les étapes de la préparation au baptême de l’année et le parcours « Je crois en Dieu » de frère Paul-Adrien, avec sa progression ;
 - des **paramètres** d’affichage : thème (automatique, clair, sépia, sombre, nuit), taille, police et interligne du texte, numéros des versets, intertitres et notes, un verset par ligne, lecture plein écran, écran allumé pendant la lecture, page d’ouverture.
 
 ## Installer l’appli
@@ -69,6 +70,14 @@ Page `#parametres` (roue dentée, en haut à droite). Les réglages sont propres
 - Clés (valeur par défaut en premier) : `theme` (auto, clair, sepia, sombre, nuit), `font` (classique, confort, moderne), `lh` (normal, serre, aere), `width` (normale, etroite, large), `justify` (non), `contrast` (non), `vn` numéros des versets (oui), `vpl` un verset par ligne (non), `heads` intertitres (oui), `notes` (oui), `immersive` lecture plein écran (non), `awake` écran allumé pendant la lecture (non), `med` méditations du fil (oui), `start` page d’ouverture (accueil, messe, calendrier, fil, reprendre, favoris), `calm` animations réduites (non).
 - Un petit script dans `<head>` pose le thème avant l’affichage (pas de flash blanc en thème sombre).
 - Pour ajouter un réglage : une clé et sa valeur par défaut dans `PREF0`, une ligne dans `renderPrefs`, son effet dans `applyPrefs` (classe sur `<html>` ou variable CSS). Les réglages déjà enregistrés restent valables : une clé absente prend sa valeur par défaut.
+
+## Catéchuménat
+
+Page `#catechumenat` (carte sur l’accueil, réglable dans Paramètres ; entrées « Appel décisif » et « Scrutins des catéchumènes » dans le calendrier).
+
+- Étapes de la préparation au baptême d’après le Rituel de l’initiation chrétienne des adultes : temps du catéchuménat, appel décisif (1er dimanche de Carême), trois scrutins (3e, 4e et 5e dimanches de Carême, évangiles de la Samaritaine, de l’aveugle-né et de Lazare), derniers rites du Samedi saint, veillée pascale, mystagogie, Pentecôte. Les dates sont calculées à partir de Pâques : elles passent d’elles-mêmes à l’année suivante après la Pentecôte.
+- Plan du parcours « Je crois en Dieu — Connaître la foi chrétienne » (frère Paul-Adrien d’Hardemare, L’Amour Vaincra, diocèse de Paris, Mame) : 10 chapitres, 31 modules, titres repris de la page du diocèse de Paris ; seuls les titres sont repris. Modules cochés gardés dans `lectio.state`, champ facultatif `kt` (liste de numéros), sur l’appareil.
+- À relire chaque année : les titres des modules (nouvelle édition du parcours ?) et les usages des diocèses.
 
 ## Mise à jour de chaque année
 
